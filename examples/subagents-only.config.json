@@ -1,0 +1,10 @@
+{
+  "project": "my-app",
+  "branches": { "main": "main" },
+  "live": { "type": "tag_pattern", "pattern": "^v\\d+\\.\\d+\\.\\d+$" },
+  "tripwires": {
+    "master_context": 300000,
+    "tokens_per_unit": null,
+    "weekly_meter_warn": null
+  }
+}

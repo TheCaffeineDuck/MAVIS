@@ -1,0 +1,12 @@
+{
+  "name": "mavis",
+  "owner": { "name": "TheCaffeineDuck" },
+  "metadata": { "description": "MAVIS: live board for a master Claude Code session and its workers" },
+  "plugins": [
+    {
+      "name": "mavis",
+      "source": "./plugins/mavis",
+      "description": "Multi-Agent Visual Insight System: a live local board of a Claude Code run (and any OpenAI Codex sessions in the project), worked out from transcripts, rollouts and git with no calls from the master and no model calls."
+    }
+  ]
+}

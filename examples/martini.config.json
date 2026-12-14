@@ -1,0 +1,38 @@
+{
+  "project": "Martini",
+  "local_machine": "PC",
+  "classes": ["product", "audit", "harness"],
+  "target_class": "product",
+  "target_share": 0.5,
+  "machines": {
+    "PC": { "slots": 4 },
+    "bokeh-us": {
+      "slots": 3,
+      "remote": { "ssh": "bokeh-us", "path": "~/Martini", "refresh_s": 120 }
+    }
+  },
+  "plan": {
+    "path": "docs/pm/queue-*.md",
+    "format": "markdown",
+    
+    "items": "headings",
+    "class_pattern": "Class (\\w+)"
+  },
+  "units": { "default_class": "product" },
+  "class_rules": [
+    { "id": "^(HARNESS|TEST|OPS|MAC|REGISTER|CARRIED)-", "class": "harness" },
+    { "id": "SWEEP", "class": "audit" }
+  ],
+  "branches": { "main": "main", "integration": "run/integration-*" },
+  "live": { "type": "commit_pattern", "pattern": "\\[deploy\\]", "checkpoint_pattern": "checkpoint (\\d+)" },
+  "fallback_pace_min": { "product": 195, "audit": 100, "harness": 115 },
+  "default_pace_min": 60,
+  "tripwires": {
+    "worker_context": 250000,
+    "master_context": 350000,
+    "tokens_per_unit": 25000000,
+    "weekly_meter_warn": 70
+  },
+  "board": { "port": 4377, "refresh_s": 30 },
+  "register": null
+}

@@ -1,0 +1,79 @@
+# Changelog
+
+Each version is the `version` in `package.json` and `plugins/mavis/.claude-plugin/plugin.json`.
+Releases are tagged `vX.Y.Z`, starting with 0.6.2, the first public version. Earlier versions are listed for reference.
+
+## 0.6.2 (2026-12-14)
+
+- Ready to share: automated tests run on Windows, macOS and Linux with Node 18, 22 and 24.
+- Added this changelog. The descriptions now mention OpenAI Codex, and the README lists what
+  Codex support does not cover.
+- Docs and tests use neutral machine names.
+
+## 0.6.1 (2026-12-14)
+
+- Codex: project paths are compared with symlinks resolved. Before this, Codex sessions were never
+  matched to the project on macOS, where git reports `/private/var/...` and Codex records `/var/...`.
+
+## 0.6.0 (2026-12-14)
+
+- OpenAI Codex sessions are read from rollouts (`~/.codex/sessions`, or `codex_dirs`; `$CODEX_HOME`).
+  - **Which sessions:** a rollout counts when its cwd is the project, one of its git worktrees, or a
+    Codex worktree of the same repository.
+  - **Units:** a session is tied to a unit by a `Unit:` line or by its branch (`codex/<unit>`).
+  - **Tokens and liveness:** tokens come from the last `token_count` event; live or idle from the
+    last timestamp.
+  - **Display:** Codex sessions show with provider `openai`. They are never a master, and their
+    tokens are kept apart from Claude's.
+
+## 0.5.0 (2026-12-14)
+
+- Headless runners are workers, never masters. A runner is a session started with `claude -p` or
+  the SDK, or whose first prompt matches `runner_prompt_pattern`. New optional `master_machines`.
+- A role set with `mavis session register` or `retire` applies before roles are worked out, so it
+  decides which master is current and which are retired.
+- A unit is paused only when no session working on it is live.
+- The `master_context` tripwire reads the current master only.
+
+## 0.4.1 (2026-12-04)
+
+- A session's last call includes its subagents' calls. Files changing in a running subagent's
+  worktree count as signs of life.
+
+## 0.4.0 (2026-12-04)
+
+- The board lists messages to a worker that it has not picked up (`pickup_after_min`).
+
+## 0.3.2 (2026-12-04)
+
+- Windows: the board starts through WMI, outside the launching session's job, so closing that
+  session no longer stops it.
+
+## 0.3.1 (2026-12-03)
+
+- Sessions with no call for `idle_after_min` are idle.
+- Units with no planned machine are spread across live machines as "any".
+- `board stop` matches the board by its state folder.
+
+## 0.3.0 (2026-12-03)
+
+- Board state after a master restart (current and retired masters, paused units), and a board
+  layout pass.
+
+## 0.2.2 (2026-11-28)
+
+- Checkpoint windows count units by merge time, not by deploy label.
+
+## 0.2.1 (2026-11-26)
+
+- Board passes run in the background, remote machines are read over persistent SSH sessions, and
+  the status "done" was added.
+
+## 0.2.0 (2026-11-26)
+
+- Rebuilt as a listener: units, statuses and rounds are worked out from transcripts and git, with
+  no calls from the master.
+
+## 0.1.x (2026-11-26)
+
+- First plugin: queue CLI, usage tally, estimate, tripwires and board.

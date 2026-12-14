@@ -1,0 +1,22 @@
+{
+  "run": "fixture-run",
+  "started_at": "2026-11-25T06:00:00.000Z",
+  "sessions": [
+    { "id": "11111111", "role": "master", "machine": "PC", "started_at": "2026-11-25T06:00:00.000Z", "retired_at": null },
+    { "id": "22222222-bbbb", "role": "worker", "machine": "PC", "started_at": "2026-11-25T07:00:00.000Z", "retired_at": null },
+    { "id": "99999999", "role": "worker", "machine": "build-mac", "started_at": "2026-11-25T07:00:00.000Z", "retired_at": null }
+  ],
+  "meter": [ { "at": "2026-11-25T07:00:00.000Z", "weekly_pct": 50 }, { "at": "2026-11-25T08:00:00.000Z", "weekly_pct": 72 } ],
+  "items": [
+    { "id": "P-1", "title": "Money page", "class": "product", "machine": "PC", "status": "merged", "origin": "plan", "added_at": "2026-11-25T06:00:00.000Z", "started_at": "2026-11-25T06:10:00.000Z", "merged_at": "2026-11-25T07:10:00.000Z", "live_at": null, "checkpoint": "c1", "rounds": { "review": 1, "fix": 1, "doc": 0, "merge": 0 } },
+    { "id": "P-2", "title": "Settings team", "class": "product", "machine": "PC", "status": "live", "origin": "plan", "added_at": "2026-11-25T06:00:00.000Z", "started_at": "2026-11-25T07:00:00.000Z", "merged_at": "2026-11-25T08:30:00.000Z", "live_at": "2026-11-25T09:00:00.000Z", "checkpoint": "c1", "rounds": { "review": 2, "fix": 1, "doc": 1, "merge": 1 } },
+    { "id": "A-1", "title": "Flake audit", "class": "audit", "machine": "PC", "status": "merged", "origin": "agent", "added_at": "2026-11-25T06:00:00.000Z", "started_at": "2026-11-25T06:30:00.000Z", "merged_at": "2026-11-25T07:00:00.000Z", "live_at": null, "checkpoint": "c1", "rounds": { "review": 1, "fix": 0, "doc": 0, "merge": 0 } },
+    { "id": "A-2", "title": "Guard audit", "class": "audit", "machine": "build-mac", "status": "merged", "origin": "plan", "added_at": "2026-11-25T06:00:00.000Z", "started_at": "2026-11-25T08:00:00.000Z", "merged_at": "2026-11-25T09:00:00.000Z", "live_at": null, "checkpoint": "c2", "rounds": { "review": 1, "fix": 0, "doc": 0, "merge": 0 } },
+    { "id": "A-3", "title": "Hook audit", "class": "audit", "machine": "build-mac", "status": "merged", "origin": "plan", "added_at": "2026-11-25T06:00:00.000Z", "started_at": "2026-11-25T09:00:00.000Z", "merged_at": "2026-11-25T09:40:00.000Z", "live_at": null, "checkpoint": "c2", "rounds": { "review": 1, "fix": 0, "doc": 0, "merge": 0 } },
+    { "id": "P-3", "title": "Card rename", "class": "product", "machine": "PC", "status": "building", "origin": "owner", "added_at": "2026-11-25T08:00:00.000Z", "started_at": "2026-11-25T09:30:00.000Z", "merged_at": null, "live_at": null, "checkpoint": null, "rounds": { "review": 0, "fix": 0, "doc": 0, "merge": 0 } },
+    { "id": "P-4", "title": "Face skip", "class": "product", "machine": null, "status": "queued", "origin": "plan", "added_at": "2026-11-25T06:00:00.000Z", "started_at": null, "merged_at": null, "live_at": null, "checkpoint": null, "rounds": { "review": 0, "fix": 0, "doc": 0, "merge": 0 } },
+    { "id": "A-4", "title": "Doc audit", "class": "audit", "machine": "build-mac", "status": "queued", "origin": "plan", "added_at": "2026-11-25T06:00:00.000Z", "started_at": null, "merged_at": null, "live_at": null, "checkpoint": null, "rounds": { "review": 0, "fix": 0, "doc": 0, "merge": 0 } },
+    { "id": "H-1", "title": "Timeout portable", "class": "harness", "machine": null, "status": "queued", "origin": "agent", "added_at": "2026-11-25T06:00:00.000Z", "started_at": null, "merged_at": null, "live_at": null, "checkpoint": null, "rounds": { "review": 0, "fix": 0, "doc": 0, "merge": 0 } },
+    { "id": "X-1", "title": "Dropped idea", "class": "product", "machine": null, "status": "cancelled", "origin": "owner", "added_at": "2026-11-25T06:00:00.000Z", "started_at": null, "merged_at": null, "live_at": null, "checkpoint": null, "rounds": { "review": 0, "fix": 0, "doc": 0, "merge": 0 } }
+  ]
+}

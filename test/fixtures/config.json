@@ -1,0 +1,11 @@
+{
+  "project": "demo",
+  "local_machine": "PC",
+  "classes": ["product", "audit", "harness"],
+  "target_class": "product",
+  "target_share": 0.5,
+  "machines": { "PC": { "slots": 2 }, "build-mac": { "slots": 1 } },
+  "fallback_pace_min": { "product": 90, "audit": 45, "harness": 20 },
+  "tripwires": { "worker_context": 150000, "master_context": 300000, "tokens_per_unit": 100000, "weekly_meter_warn": 70 },
+  "board": { "port": 4377, "refresh_s": 30 }
+}

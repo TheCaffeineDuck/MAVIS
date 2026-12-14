@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MAVIS</title>
+<link rel="stylesheet" href="board.css">
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="title">MAVIS</h1>
+    <div class="sub" id="subtitle">Loading…</div>
+  </div>
+  <div class="refresh">
+    <span id="updated"></span>
+    <button id="refresh" type="button">Refresh now</button>
+  </div>
+</header>
+<main>
+  <section id="remote-banner" class="banner" hidden></section>
+  <section id="slow-banner" class="banner" hidden></section>
+  <section id="trip-banner" hidden></section>
+  <section class="tiles" id="tiles"></section>
+  <p class="sub" id="units-note" hidden></p>
+
+  <section class="now-feed">
+    <div>
+      <h2>Now <span class="count" id="now-count"></span></h2>
+      <div class="scroll"><table id="g-now" class="units"></table></div>
+    </div>
+    <div>
+      <h2>Owner messages and worker replies</h2>
+      <ul id="events" class="events feed"></ul>
+    </div>
+  </section>
+
+  <section>
+    <h2>Paused or needs attention <span class="count" id="attention-count"></span></h2>
+    <div class="scroll"><table id="g-attention" class="units"></table></div>
+  </section>
+
+  <section>
+    <h2>Up next <span class="count" id="upnext-count"></span></h2>
+    <p class="sub" id="estimate-note" hidden></p>
+    <div class="scroll"><table id="g-upnext" class="units"></table></div>
+  </section>
+
+  <section>
+    <details id="done-box">
+      <summary><h2>Done <span class="count" id="done-count"></span></h2></summary>
+      <div class="scroll"><table id="g-done" class="units"></table></div>
+    </details>
+  </section>
+
+  <section>
+    <h2>Tripwires</h2>
+    <ul id="tripwires" class="trips"></ul>
+  </section>
+
+  <section>
+    <h2>Landed by class</h2>
+    <div id="classes"></div>
+  </section>
+
+  <section>
+    <h2>Sessions by machine</h2>
+    <div id="sessions"></div>
+  </section>
+
+  <section>
+    <h2>Other session activity</h2>
+    <ul id="activity" class="events"></ul>
+  </section>
+
+  <section>
+    <h2>Checkpoints</h2>
+    <div class="scroll"><table id="checkpoints"></table></div>
+  </section>
+
+  <section id="errors" hidden></section>
+</main>
+<footer id="footer">Reads session transcripts, git and the optional .mavis files on this machine (and remote machines over SSH). No model calls; nothing leaves the machine.</footer>
+<script src="groups.js"></script>
+<script src="board.js"></script>
+</body>
+</html>
