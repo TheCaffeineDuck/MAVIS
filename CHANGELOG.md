@@ -3,6 +3,16 @@
 Each version is the `version` in `package.json` and `plugins/mavis/.claude-plugin/plugin.json`.
 Releases are tagged `vX.Y.Z`, starting with 0.6.2, the first public version. Earlier versions are listed for reference.
 
+## 0.6.3 (2026-12-14)
+
+- A headless runner (`claude -p`) ends when its process exits, read from the exit entry Claude Code
+  writes as the transcript's last line. Before, a finished runner stayed live for up to 30 minutes
+  (`idle_after_min`) and was then listed as idle. A runner resumed after exiting is live again.
+  Interactive sessions write the same entry when the app parks them, so it is ignored for them.
+- Units whose runner has exited show as paused at once, not after the idle cutoff.
+- Board: each machine folds its ended sessions into a count, like retired ones, and the header
+  counts ended sessions.
+
 ## 0.6.2 (2026-12-14)
 
 - Ready to share: automated tests run on Windows, macOS and Linux with Node 18, 22 and 24.

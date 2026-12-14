@@ -606,6 +606,10 @@ function derive(input) {
     const since = !s.retired && (masterStart == null || (last != null && last >= masterStart));
     s.idle = since && idleMs > 0 && (last == null || now - last > idleMs);
     s.live = since && !s.idle;
+    // A headless runner whose process has exited is ended at once, not live until the idle
+    // cutoff and then idle. Interactive sessions also write the exit mark when the app parks
+    // them, and can be resumed, so for them it means nothing.
+    if (s.headless && s.rec.exited) { s.exited = true; s.live = false; s.idle = false; }
   }
 
   // Unit liveness. A unit is building or review while any live session works on it, and paused
@@ -733,7 +737,7 @@ function derive(input) {
     key: s.key, id: s.id, machine: s.machine, role: s.role, provider: s.provider || "anthropic", label: label(s), title: s.rec.title || null,
     parent: s.parent ? label(sessKey.get(s.parent)) : null, units: [...s.units],
     first_at: iso(s.rec.first), last_at: iso(s.lastCall), files_at: iso(s.treeAt), active: s.lastCall != null && now - s.lastCall < 10 * 60000,
-    live: !!s.live, retired: !!s.retired, idle: !!s.idle, state: s === current ? "current master" : s.retired ? "retired" : s.live ? "live" : s.idle ? "idle" : "ended",
+    live: !!s.live, retired: !!s.retired, idle: !!s.idle, exited: !!s.exited, state: s === current ? "current master" : s.retired ? "retired" : s.live ? "live" : s.idle ? "idle" : "ended",
     subagents_running: (s.rec.subs || []).filter((x) => !(x.meta && x.meta.finished) && x.last != null && now - x.last < 10 * 60000).length,
   }));
 

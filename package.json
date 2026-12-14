@@ -1,6 +1,6 @@
 {
   "name": "mavis",
-  "version": "0.6.2",
+  "version": "0.6.3",
   "private": true,
   "license": "MIT",
   "description": "Multi-Agent Visual Insight System: a live board of Claude Code runs, with OpenAI Codex sessions (Claude Code plugin)",

@@ -72,7 +72,7 @@ function listTranscripts(dirs) {
 // Besides usage it extracts the events the listener needs (dispatches, messages, git commands).
 // The transcript format is internal to Claude Code, so every field is read defensively.
 function newFileState() {
-  return { offset: 0, partial: "", calls: [], wakes: [], first: null, last: null, events: [], pending: {}, toolSeen: {}, title: null, parent: null, cwd: null, branch: null, entrypoint: null, firstPrompt: null };
+  return { offset: 0, partial: "", calls: [], wakes: [], first: null, last: null, events: [], pending: {}, toolSeen: {}, title: null, parent: null, cwd: null, branch: null, entrypoint: null, firstPrompt: null, exited: false };
 }
 
 const CAP = 2000; // characters kept from prompts and messages
@@ -108,6 +108,10 @@ function readFileIncremental(file, st, seen, knownSize) {
 
 function parseLine(line, st, seen) {
   if (!line) return;
+  // Claude Code writes a cost-state entry when its process exits. For a headless runner that is the
+  // end of the session; any timestamped line after it (a resumed session) clears the mark again.
+  if (line.indexOf('"type":"cost-state"') >= 0 && line.indexOf('"timestamp"') < 0) { st.exited = true; return; }
+  if (st.exited && line.indexOf('"timestamp":"') >= 0) st.exited = false;
   // Cheap filter before JSON.parse: only these entry kinds matter.
   if (line.indexOf('"usage"') < 0 && line.indexOf('"type":"user"') < 0 && line.indexOf('"custom-title"') < 0
     && line.indexOf('"derived-from"') < 0 && line.indexOf('"agent-name"') < 0) return;
@@ -416,7 +420,7 @@ function report(sessions, opts = {}) {
     const active = s.main.last != null && inWin(s.main.last);
     if (!main.calls && !sub.calls && !(opts.withEvents && active)) continue;
     const wakes = s.main.wakes.filter(inWin).length;
-    const rec = { id: s.id, dir: s.dir, main, sub, subagents: nSub, subByType, wakes, entrypoint: s.main.entrypoint, firstPrompt: s.main.firstPrompt };
+    const rec = { id: s.id, dir: s.dir, main, sub, subagents: nSub, subByType, wakes, entrypoint: s.main.entrypoint, firstPrompt: s.main.firstPrompt, exited: !!s.main.exited };
     if (opts.withCalls) {
       // Only time and total tokens are needed for windows; keep them compact.
       rec.calls = s.main.calls.concat(subCalls)

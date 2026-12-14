@@ -124,7 +124,11 @@ of the run show as retired, and their history and tokens stay in the run totals.
 only if it made a call, itself or through a subagent, since the current master started and within
 the last 30 minutes (`idle_after_min`). Files changing in a running subagent's own worktree count
 too, so one long build command does not read as idle (ignored files do not count). A session past
-that cutoff shows as idle, the rest show as ended. A unit is building
+that cutoff shows as idle, the rest show as ended. A headless runner (`claude -p`) ends as soon as
+its process exits, since Claude Code writes an exit entry as its transcript's last line. Before
+that, it stayed live until the cutoff. Interactive sessions write the same entry when the app parks
+them, so for them it is ignored. On the board, each machine folds its ended and retired sessions
+into a count you can open. A unit is building
 or in review while any live session works on it: the master, a worker or runner on the unit it
 took on last, a session with a subagent for the unit still running, or the session behind its latest
 dispatch since the current master started. It is paused only when none of them is live. The
