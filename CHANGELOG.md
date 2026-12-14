@@ -1,7 +1,17 @@
 # Changelog
 
-Each version is the `version` in `package.json` and `plugins/mavis/.claude-plugin/plugin.json`.
+Each version is the `version` in `package.json`, `plugins/mavis/.claude-plugin/plugin.json` and
+`plugins/mavis/.codex-plugin/plugin.json`.
 Releases are tagged `vX.Y.Z`, starting with 0.6.2, the first public version. Earlier versions are listed for reference.
+
+## 0.6.5 (2026-12-14)
+
+- MAVIS installs as an OpenAI Codex plugin: `codex plugin marketplace add TheCaffeineDuck/MAVIS`, then
+  `codex plugin add mavis@mavis`. The repo adds Codex's manifest (`plugins/mavis/.codex-plugin/plugin.json`)
+  and marketplace (`.agents/plugins/marketplace.json`) beside the Claude Code ones.
+- The `board` and `run` skills work in both: they run `mavis` from the PATH in Claude Code, or
+  `node <plugin>/bin/mavis` in Codex, and open the board in either app's in-app browser.
+- A test keeps the three version fields and both marketplaces in step.
 
 ## 0.6.4 (2026-12-14)
 
