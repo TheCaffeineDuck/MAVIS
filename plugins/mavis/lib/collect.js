@@ -79,7 +79,7 @@ function synthQueue(q, d, win, cfg) {
       const v = r ? r[1] : null;
       // Retired: the registry says so, or a later master took over (derived).
       const retired = (v && v.retired_at) || (s.retired ? s.last_at : null);
-      return { id: s.id, provider: s.provider, role: s.provider === "openai" ? "worker" : v && (v.role === "master" || v.role === "worker") ? v.role : s.role, machine: s.machine, label: (v && v.label) || s.label, started_at: s.first_at, retired_at: retired || null, units: s.units, active: s.active, live: s.live && !retired, idle: !!s.idle && !retired, state: retired && s.state !== "retired" && s.state !== "current master" ? "ended" : s.state, parent: s.parent, title: s.title, files_at: s.files_at };
+      return { id: s.id, provider: s.provider, role: s.provider === "openai" ? "worker" : v && (v.role === "master" || v.role === "worker") ? v.role : s.role, machine: s.machine, label: (v && v.label) || s.label, started_at: s.first_at, retired_at: retired || null, units: s.units, active: s.active, live: s.live && !retired, idle: !!s.idle && !retired, exited: !!s.exited, state: retired && s.state !== "retired" && s.state !== "current master" ? "ended" : s.state, parent: s.parent, title: s.title, files_at: s.files_at };
     });
   return {
     run: (q && !q.on_demand && q.run) || (cfg.run && cfg.run.name) || "current run",
@@ -95,7 +95,7 @@ function finish(sc, d, qs, plan, extra) {
   const byId = new Map(qs.sessions.map((s) => [s.id, s]));
   for (const row of sc.sessions) {
     const s = byId.get(row.id);
-    if (s) Object.assign(row, { provider: s.provider || row.provider, label: s.label, units: s.units, active: s.active, live: s.live, idle: !!s.idle, state: s.state, parent: s.parent, title: s.title, files_at: s.files_at });
+    if (s) Object.assign(row, { provider: s.provider || row.provider, label: s.label, units: s.units, active: s.active, live: s.live, idle: !!s.idle, exited: !!s.exited, state: s.state, parent: s.parent, title: s.title, files_at: s.files_at });
   }
   sc.events = d.events;
   sc.activity = d.activity;

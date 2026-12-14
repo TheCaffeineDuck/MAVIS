@@ -4,7 +4,7 @@
   let refreshS = 30;
   let last = null;      // { sc, servedAt (server clock), localAt (this clock) }
   const open = new Set();      // unit ids whose detail row is expanded
-  const openMachines = new Set(); // machines whose retired sessions are shown
+  const openMachines = new Set(); // "machine|retired" or "machine|ended": folded rows shown
   const G = window.MavisGroups;
 
   const $ = (id) => document.getElementById(id);
@@ -78,9 +78,10 @@
     const g = sc.git || {};
     const rs = sc.restart || {};
     const liveN = sc.sessions.filter((s) => s.live).length, idleN = sc.sessions.filter((s) => s.idle).length;
+    const endedN = sc.sessions.filter((s) => !s.retired_at && s.state === "ended").length;
     const bits = [`${sc.run}, from ${time(sc.started_at)}`];
     if (rs.current_master) bits.push(`current master "${rs.current_master.label}" since ${time(rs.current_master.started_at)}${rs.retired_masters && rs.retired_masters.length ? ` (${plural(rs.retired_masters.length, "earlier master")} retired)` : ""}`);
-    bits.push(`${liveN} live${idleN ? `, ${idleN} idle` : ""} of ${plural(sc.sessions.length, "session")}${(sc.incomplete || []).length ? " (incomplete)" : ""}`);
+    bits.push(`${liveN} live${idleN ? `, ${idleN} idle` : ""}${endedN ? `, ${endedN} ended` : ""} of ${plural(sc.sessions.length, "session")}${(sc.incomplete || []).length ? " (incomplete)" : ""}`);
     if (g.main) bits.push(g.integration ? `merges into ${g.integration}` : `merges into ${g.main}`);
     if (!sc.config_found) bits.push("no config");
     if (sc.overrides_file) bits.push("with hand overrides");
@@ -170,7 +171,7 @@
       + (within.length ? `<li class="within"><b>Within limits</b><table>${within.map((t) => `<tr><td>${esc(NAMES[t.id] || t.id)}</td><td class="num">${esc(fmtT(t, t.value))}</td><td class="num small">limit ${esc(fmtT(t, t.limit))}</td></tr>`).join("")}</table></li>` : ""))
       || `<li class="empty">No tripwires configured.</li>`;
 
-    // Sessions grouped by machine: live first, then ended; retired collapse to a count.
+    // Sessions grouped by machine: live first, then idle; ended and retired fold to a count.
     const wctx = trips.worker_context ? trips.worker_context.limit : null;
     const mctx = trips.master_context ? trips.master_context.limit : null;
     const byM = {};
@@ -188,14 +189,20 @@
     };
     $("sessions").innerHTML = machines.map((m) => {
       const list = (byM[m] || []).sort((a, b) => rank(a) - rank(b) || (Date.parse(b.last_call_at || 0) - Date.parse(a.last_call_at || 0)));
-      const shown = list.filter((s) => !s.retired_at), retired = list.filter((s) => s.retired_at);
+      const retired = list.filter((s) => s.retired_at);
+      const ended = list.filter((s) => !s.retired_at && s.state === "ended");
+      const shown = list.filter((s) => !s.retired_at && s.state !== "ended");
       const slots = sc.machines[m].slots;
       const pending = (sc.remote_pending || []).includes(m);
       const incM = (sc.incomplete || []).find((x) => x.machine === m);
       const liveM = list.filter((s) => s.live).length;
-      const showRet = openMachines.has(m);
-      const body = shown.map(sessRow).join("") + (retired.length ? `<tr class="ret"><td colspan="10"><button type="button" class="ret-toggle" data-m="${esc(m)}">${showRet ? "Hide" : "Show"} ${plural(retired.length, "retired session")}</button></td></tr>` + (showRet ? retired.map(sessRow).join("") : "") : "");
-      return `<div class="machine"><h3>${esc(m)} <span>${liveM} live${slots ? ` · ${slots} worker slots` : ""}${incM && !pending ? ` · <b class="warnText">${incM.state === "stale" ? "out of date" : "not read"}: ${esc(incM.cause)}</b>` : ""}${pending ? " · reading over SSH…" : ""}</span></h3>
+      const fold = (rows, kind) => {
+        if (!rows.length) return "";
+        const key = m + "|" + kind, on = openMachines.has(key);
+        return `<tr class="ret"><td colspan="10"><button type="button" class="ret-toggle" data-m="${esc(key)}">${on ? "Hide" : "Show"} ${plural(rows.length, kind + " session")}</button></td></tr>` + (on ? rows.map(sessRow).join("") : "");
+      };
+      const body = shown.map(sessRow).join("") + fold(ended, "ended") + fold(retired, "retired");
+      return `<div class="machine"><h3>${esc(m)} <span>${liveM} live${ended.length ? ` · ${ended.length} ended` : ""}${slots ? ` · ${slots} worker slots` : ""}${incM && !pending ? ` · <b class="warnText">${incM.state === "stale" ? "out of date" : "not read"}: ${esc(incM.cause)}</b>` : ""}${pending ? " · reading over SSH…" : ""}</span></h3>
         <div class="scroll"><table><tr><th>Session</th><th>Role</th><th class="num">Context now</th><th class="num">Largest</th><th class="num">Calls</th><th class="num">Output</th><th class="num">Cache read</th><th class="num">Subagents / tokens</th><th class="num">Wakes</th><th>Last call</th></tr>
         ${body || `<tr><td colspan="10" class="empty">No sessions.</td></tr>`}</table></div></div>`;
     }).join("");
