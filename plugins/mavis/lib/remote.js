@@ -57,7 +57,9 @@ function serveArgs(r) {
 // A readable cause for a failed SSH read.
 function explain(host, f) {
   const e = String(f.stderr || "").trim();
-  if (f.spawnError) {
+  // EPIPE: ssh started but exited before reading the reader script sent on its input (for
+  // example, the login was refused). Explain it from ssh's own output like any other exit.
+  if (f.spawnError && f.spawnError.code !== "EPIPE") {
     if (f.spawnError.code === "ENOENT") return `ssh not found: "${f.cmd}" is not on PATH (set remote.ssh_bin to the ssh program)`;
     return `could not start ssh: ${f.spawnError.message}`;
   }

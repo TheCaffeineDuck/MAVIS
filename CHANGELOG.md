@@ -3,6 +3,12 @@
 Each version is the `version` in `package.json` and `plugins/mavis/.claude-plugin/plugin.json`.
 Releases are tagged `vX.Y.Z`, starting with 0.6.2, the first public version. Earlier versions are listed for reference.
 
+## 0.6.4 (2026-12-14)
+
+- Remote machines: when ssh exits before reading the reader script (for example, the login was
+  refused), the board gives the real cause instead of "could not start ssh: EPIPE". Seen with
+  Node 18 on macOS.
+
 ## 0.6.3 (2026-12-14)
 
 - A headless runner (`claude -p`) ends when its process exits, read from the exit entry Claude Code
