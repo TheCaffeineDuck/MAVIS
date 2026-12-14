@@ -29,7 +29,9 @@ dispatched on what, which review rounds ran, which branches were merged, which c
 
 ## Install
 
-The repo is a plugin marketplace with one plugin, `mavis`.
+The repo is a plugin marketplace with one plugin, `mavis`, for Claude Code and for OpenAI Codex.
+
+**Claude Code:**
 
 ```powershell
 claude plugin marketplace add TheCaffeineDuck/MAVIS
@@ -41,6 +43,21 @@ claude plugin install mavis@mavis --scope user
 
 In the desktop app the same can be done from **+ > Plugins**. A local checkout also works:
 `claude plugin marketplace add ./MAVIS`.
+
+**OpenAI Codex** (the CLI, or the plugins directory in the app):
+
+```powershell
+codex plugin marketplace add TheCaffeineDuck/MAVIS
+```
+
+```powershell
+codex plugin add mavis@mavis
+```
+
+Start a new Codex session to pick up its skills (`mavis:board`, `mavis:run`). Codex does not put a
+plugin's `bin/` on the PATH, so the skills run `node <plugin folder>/bin/mavis`. The repo
+carries both manifests: `.claude-plugin/` for Claude Code and `.agents/plugins/marketplace.json` with
+`plugins/mavis/.codex-plugin/plugin.json` for Codex.
 
 Requirements: Node 18 or later, and git on the PATH. Works on Windows, macOS and Linux, from Git
 Bash, PowerShell, bash or zsh.
@@ -322,7 +339,8 @@ command; otherwise MAVIS uses the nearest folder with `.mavis/`, else the git ro
   remote machines. A Codex session is always a worker: a run that Codex directs is not modelled as one. Codex
   sessions have no dispatches, so they add no review or fix rounds; a unit is tied to one only by its branch or a
   `Unit:` line in its first message. The rollout format is Codex's own and may change.
-- MAVIS runs inside Claude Code as a plugin. Codex cannot load it, but the `mavis` command works from any shell.
+- In Codex the plugin opens the board, but MAVIS follows a run led by a Claude Code master; a run that a
+  Codex session directs shows its sessions and tokens only (see the Codex point above).
 
 ## Development
 

@@ -1,0 +1,24 @@
+{
+  "name": "mavis",
+  "version": "0.6.5",
+  "description": "Multi-Agent Visual Insight System: a live local board of a multi-session coding run (Claude Code master, workers and subagents, with OpenAI Codex sessions shown beside them): units, statuses, rounds and token use, worked out from transcripts, rollouts and git. Reads files only; never calls a model.",
+  "author": { "name": "TheCaffeineDuck" },
+  "homepage": "https://github.com/TheCaffeineDuck/MAVIS",
+  "repository": "https://github.com/TheCaffeineDuck/MAVIS",
+  "license": "MIT",
+  "keywords": ["orchestration", "dashboard", "tokens", "multi-agent", "subagents", "codex", "claude-code"],
+  "interface": {
+    "displayName": "MAVIS",
+    "shortDescription": "Live local board of a multi-agent coding run",
+    "longDescription": "MAVIS starts a local web board that follows a run of several coding sessions from their transcripts, Codex rollouts and git: who is working on which unit, review and fix rounds, token use and an estimated finish. It reads files on this machine (and remote machines over SSH) and never calls a model.",
+    "developerName": "TheCaffeineDuck",
+    "category": "Developer Tools",
+    "capabilities": ["Interactive", "Read"],
+    "websiteURL": "https://github.com/TheCaffeineDuck/MAVIS",
+    "defaultPrompt": [
+      "Use the MAVIS board skill to start this project's board and open it.",
+      "Use the MAVIS run skill to track this run on the board."
+    ]
+  },
+  "skills": "./skills/"
+}

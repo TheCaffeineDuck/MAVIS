@@ -1,0 +1,20 @@
+{
+  "name": "mavis",
+  "interface": {
+    "displayName": "MAVIS"
+  },
+  "plugins": [
+    {
+      "name": "mavis",
+      "source": {
+        "source": "local",
+        "path": "./plugins/mavis"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
