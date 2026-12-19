@@ -4,6 +4,14 @@ Each version is the `version` in `package.json`, `plugins/mavis/.claude-plugin/p
 `plugins/mavis/.codex-plugin/plugin.json`.
 Releases are tagged `vX.Y.Z`, starting with 0.6.2, the first public version. Earlier versions are listed for reference.
 
+## 0.6.6 (2026-12-19)
+
+- Board: a simpler first screen. Four numbers (running now, needs attention, landed, tokens this run),
+  then the units running now and the ones that need attention, with the reason shown. Landed units fold.
+- Everything else (up next, estimates, messages, tripwires, classes, sessions, checkpoints) is under
+  "More detail", closed by default. Warnings and errors still show at the top.
+- Unit rows show stage, elapsed time and ETA; machine, sessions and rounds are in the row's details.
+
 ## 0.6.5 (2026-12-14)
 
 - MAVIS installs as an OpenAI Codex plugin: `codex plugin marketplace add TheCaffeineDuck/MAVIS`, then

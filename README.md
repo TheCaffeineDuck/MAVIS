@@ -74,7 +74,9 @@ In any project where Claude Code has run in the last 24 hours:
    folder. It prints a URL like `http://localhost:4377/`.
 2. Open that URL in the desktop app's Browser pane or any browser.
 
-That is all. The board shows:
+That is all. The first screen shows four numbers (running now, needs attention, landed, tokens this
+run), the units running now and the ones that need attention. Expand a unit for its details. "More
+detail" holds the rest. The board covers:
 
 - **Sessions**: the master (the session that dispatched work), workers started from it, and each
   session's subagents, with context size, calls and tokens.

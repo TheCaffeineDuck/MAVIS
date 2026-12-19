@@ -36,26 +36,25 @@
     const stage = it.status === "paused" ? `paused (${it.paused_stage || "?"})` : it.status;
     const current = (it.status === "building" || it.status === "review") && it.current_round && it.current_round !== it.status && !(it.status === "building" && it.current_round === "build") ? ` · ${it.current_round}` : "";
     const workers = it.sessions || [];
-    const worker = workers.length ? workers[workers.length - 1] : "–";
     const mc = G.machine(it, est);
     const e = G.eta(it, est, now, time);
     const el = G.elapsed(it, now);
     const isOpen = open.has(it.id);
     const title = it.title && it.title !== it.id ? `<div class="utitle">${mark("title", esc(it.title))}</div>` : "";
-    const tags = (it.added ? ` <span class="tag" title="not in the queue when the run started">added</span>` : "") + (it.attention ? ` <span class="tag warnTag" title="${esc(it.attention)}">needs attention</span>` : "");
+    const reason = it.attention ? `<div class="reason">${esc(it.attention)}</div>` : "";
     const why = (it.evidence || []).join("; ");
     const row = `<tr class="unit ${it.status === "cancelled" ? "cancelled" : ""}" data-id="${esc(it.id)}">
-      <td class="u"><button class="exp" type="button" aria-expanded="${isOpen}" title="Details">${isOpen ? "▾" : "▸"}</button><span class="uid">${esc(it.id)}</span>${tags}${title}</td>
+      <td class="u"><button class="exp" type="button" aria-expanded="${isOpen}" title="Details">${isOpen ? "▾" : "▸"}</button><span class="uid">${esc(it.id)}</span>${title}${reason}</td>
       <td class="st st-${esc(it.status)}" title="${esc(why)}">${mark("status", esc(stage))}${esc(current)}</td>
-      <td>${esc(worker)}</td><td title="${esc(mc.title)}">${mark("machine", esc(mc.text))}</td>
       <td class="num">${el == null ? "–" : dur(el)}</td>
-      <td class="eta${it.status === "paused" || (est && est.waiting_for) ? " muted" : ""}" title="${esc(e.title)}">${esc(e.text)}</td>
-      <td class="num" title="review / fix / doc / merge rounds">${mark("rounds", esc(rounds))}</td></tr>`;
+      <td class="eta${it.status === "paused" || (est && est.waiting_for) ? " muted" : ""}" title="${esc(e.title)}">${esc(e.text)}</td></tr>`;
     const branch = (it.branches || []).filter((b) => !/^worktree-agent-/.test(b));
-    const detail = `<tr class="detail" ${isOpen ? "" : "hidden"}><td colspan="7"><dl>
+    const detail = `<tr class="detail" ${isOpen ? "" : "hidden"}><td colspan="4"><dl>
       <dt>Class</dt><dd>${mark("class", esc(it.class || "–"))}</dd>
       <dt>Origin</dt><dd>${mark("origin", esc(it.origin || "–"))}${it.added ? " (added mid-run)" : ""}</dd>
       <dt>Sessions</dt><dd>${esc(workers.join(", ") || "–")}</dd>
+      <dt>Machine</dt><dd title="${esc(mc.title)}">${mark("machine", esc(mc.text))}</dd>
+      <dt>Rounds</dt><dd title="review / fix / doc / merge rounds">${mark("rounds", esc(rounds))}</dd>
       <dt>Branch</dt><dd>${esc(branch.join(", ") || "–")}</dd>
       <dt>Started</dt><dd>${mark("started_at", time(it.started_at))}${it.resumed_at ? `; resumed ${esc(time(it.resumed_at))}` : ""}</dd>
       <dt>Merged</dt><dd>${it.status === "done" && !it.merged_at ? `done ${esc(time(it.done_at))} (no branch)` : mark("merged_at", time(it.merged_at))}</dd>
@@ -65,9 +64,9 @@
     return row + detail;
   }
 
-  const HEAD = `<tr><th>Unit</th><th>Stage</th><th>Worker</th><th>Machine</th><th class="num">Elapsed</th><th>ETA</th><th class="num">Rounds</th></tr>`;
+  const HEAD = `<tr><th>Unit</th><th>Stage</th><th class="num">Elapsed</th><th>ETA</th></tr>`;
   function unitTable(id, list, sc, now, empty, extra = "") {
-    $(id).innerHTML = HEAD + (list.length || extra ? extra + list.map((it) => unitRows(it, sc, now)).join("") : `<tr><td colspan="7" class="empty">${esc(empty)}</td></tr>`);
+    $(id).innerHTML = HEAD + (list.length || extra ? extra + list.map((it) => unitRows(it, sc, now)).join("") : `<tr><td colspan="4" class="empty">${esc(empty)}</td></tr>`);
   }
 
   function render(sc) {
@@ -79,13 +78,14 @@
     const rs = sc.restart || {};
     const liveN = sc.sessions.filter((s) => s.live).length, idleN = sc.sessions.filter((s) => s.idle).length;
     const endedN = sc.sessions.filter((s) => !s.retired_at && s.state === "ended").length;
-    const bits = [`${sc.run}, from ${time(sc.started_at)}`];
+    $("subtitle").textContent = `${sc.run}, from ${time(sc.started_at)} · ${plural(liveN, "live session")}${(sc.incomplete || []).length ? " (incomplete)" : ""}`;
+    const bits = [];
     if (rs.current_master) bits.push(`current master "${rs.current_master.label}" since ${time(rs.current_master.started_at)}${rs.retired_masters && rs.retired_masters.length ? ` (${plural(rs.retired_masters.length, "earlier master")} retired)` : ""}`);
     bits.push(`${liveN} live${idleN ? `, ${idleN} idle` : ""}${endedN ? `, ${endedN} ended` : ""} of ${plural(sc.sessions.length, "session")}${(sc.incomplete || []).length ? " (incomplete)" : ""}`);
     if (g.main) bits.push(g.integration ? `merges into ${g.integration}` : `merges into ${g.main}`);
     if (!sc.config_found) bits.push("no config");
     if (sc.overrides_file) bits.push("with hand overrides");
-    $("subtitle").textContent = bits.join(" · ");
+    $("run-info").textContent = bits.join(" · ");
     const trips = Object.fromEntries(sc.tripwires.map((t) => [t.id, t]));
     // Machines whose transcripts could not be read: their sessions and tokens are missing.
     const inc = sc.incomplete || [];
@@ -110,12 +110,21 @@
       excl.length ? `leaves out ${excl.join(", ")} (no live session; ${e.waiting} waiting)` : ""].filter(Boolean).join("; ");
     const cur = sc.checkpoints.find((x) => x.id === sc.current_checkpoint);
     const reg = sc.register;
+    const unpicked = sc.unpicked || [];
+    const attentionN = groups.attention.length + unpicked.length;
+    // The first screen: what is running, what is stuck, what landed, what it used.
     $("tiles").innerHTML = [
+      tile("Running now", String(groups.now.length), `${groups.upnext.length} up next`),
+      tile("Needs attention", String(attentionN), attentionN ? "listed below" : "nothing stuck", attentionN > 0),
+      tile("Landed", String(sc.landed), `${plural(e.remaining, "unit")} to go`),
+      tile("Tokens this run", tok(sc.tokens.tokens) + (inc.length ? "+" : ""), [incNote, `${tok(sc.tokens_per_landed_unit)} per landed unit`].filter(Boolean).join("; "), trips.tokens_per_unit && trips.tokens_per_unit.crossed, inc.length),
+    ].join("");
+    $("more-tiles").innerHTML = [
       tile("Work remaining", plural(e.remaining, "unit"), `${c.building || 0} building, ${c.review || 0} in review, ${c.paused || 0} paused, ${c.queued || 0} queued`),
       tile("Estimated finish", finish, finishN, false, excl.length),
-      tile("Landed", String(sc.landed), `${sc.target_class || "target"} share ${pct(sc.product_share)} (target ${pct(sc.target_share)})`, trips.product_share && trips.product_share.crossed),
+      tile(`${sc.target_class || "Target"} share`, pct(sc.product_share), `target ${pct(sc.target_share)}`, trips.product_share && trips.product_share.crossed),
       tile("Tokens per landed unit", tok(sc.tokens_per_landed_unit) + (inc.length ? "+" : ""), [incNote, cur ? `checkpoint ${cur.id}: ${tok(cur.tokens_per_unit)}` : ""].filter(Boolean).join("; "), trips.tokens_per_unit && trips.tokens_per_unit.crossed, inc.length),
-      tile("Tokens this run", tok(sc.tokens.tokens) + (inc.length ? "+" : ""), [incNote, `${tok(sc.tokens.output)} output, ${sc.tokens.calls.toLocaleString()} calls`, sc.tokens_openai && sc.tokens_openai.sessions ? `Claude only; OpenAI (Codex) apart: ${tok(sc.tokens_openai.tokens)} in ${sc.tokens_openai.sessions} sessions` : ""].filter(Boolean).join("; "), false, inc.length),
+      tile("Output tokens", tok(sc.tokens.output) + (inc.length ? "+" : ""), [incNote, `${sc.tokens.calls.toLocaleString()} calls`, sc.tokens_openai && sc.tokens_openai.sessions ? `Claude only; OpenAI (Codex) apart: ${tok(sc.tokens_openai.tokens)} in ${sc.tokens_openai.sessions} sessions` : ""].filter(Boolean).join("; "), false, inc.length),
       tile("Wakes / rounds per unit", `${sc.master_wakes_per_unit == null ? "–" : sc.master_wakes_per_unit} / ${sc.rounds_per_unit == null ? "–" : sc.rounds_per_unit}`, `${sc.master_wakes} master wakes`),
       tile("Weekly meter", sc.meter ? sc.meter.weekly_pct + "%" : "–", sc.meter ? "read " + time(sc.meter.at) : "no reading yet", trips.weekly_meter && trips.weekly_meter.crossed),
       reg ? tile("Register", reg.error ? "error" : `${reg.opened} opened / ${reg.closed} closed`, reg.error ? reg.error : "read " + time(reg.at)) : "",
@@ -123,13 +132,13 @@
 
     // Units in four groups.
     unitTable("g-now", groups.now, sc, now, "Nothing in progress. Units appear here while a live session works on them.");
-    const unpicked = sc.unpicked || [];
-    const unpickedRows = unpicked.map((x) => `<tr><td colspan="7"><b class="warnText">message not picked up</b> · ${esc(x.session)} (${esc(x.machine)}) · sent ${esc(time(x.sent_at))}</td></tr>`).join("");
+    const unpickedRows = unpicked.map((x) => `<tr><td colspan="4"><b class="warnText">message not picked up</b> · ${esc(x.session)} (${esc(x.machine)}) · sent ${esc(time(x.sent_at))}</td></tr>`).join("");
     unitTable("g-attention", groups.attention, sc, now, "Nothing paused or waiting on the owner.", unpickedRows);
     unitTable("g-upnext", groups.upnext, sc, now, "Nothing queued.");
     unitTable("g-done", groups.done, sc, now, "Nothing landed yet.");
     $("now-count").textContent = groups.now.length ? `(${groups.now.length})` : "";
-    $("attention-count").textContent = groups.attention.length + unpicked.length ? `(${groups.attention.length + unpicked.length})` : "";
+    $("attention-count").textContent = attentionN ? `(${attentionN})` : "";
+    $("attention-box").hidden = !attentionN;
     const added = groups.upnext.filter((x) => x.added).length;
     $("upnext-count").textContent = groups.upnext.length ? `(${groups.upnext.length}${added ? `, ${added} added mid-run` : ""})` : "";
     $("done-count").textContent = `(${groups.done.length})`;
@@ -140,8 +149,6 @@
     const nOv = sc.items.filter((it) => (it.overrides || []).length || (it.legacy || []).length).length;
     if (nOv) notes.push(`${plural(nOv, "unit")} ${nOv === 1 ? "has" : "have"} fields set by hand (underlined; hover for detail).`);
     if (sc.listener && sc.listener.from_descriptions) notes.push("No unit ids found, so each subagent description is treated as a unit.");
-    if (g.live_error) notes.push("Live signal error: " + g.live_error);
-    if (sc.plan && sc.plan.error) notes.push("Plan: " + sc.plan.error);
     $("units-note").textContent = notes.join(" ");
     $("units-note").hidden = !notes.length;
 
@@ -213,8 +220,12 @@
         <td class="num">${x.landed}</td><td class="num">${tok(x.tokens)}</td><td class="num">${tok(x.tokens_per_unit)}</td><td class="num">${pct(x.product_share)}</td></tr>`).join("");
 
     const errBox = $("errors");
-    errBox.hidden = !sc.pass_error;
-    errBox.textContent = sc.pass_error ? "Last pass failed (showing the one before): " + sc.pass_error : "";
+    const errs = [];
+    if (sc.pass_error) errs.push("Last pass failed (showing the one before): " + sc.pass_error);
+    if (g.live_error) errs.push("Live signal error: " + g.live_error);
+    if (sc.plan && sc.plan.error) errs.push("Plan: " + sc.plan.error);
+    errBox.hidden = !errs.length;
+    errBox.textContent = errs.join(" · ");
   }
 
   // Row expand and retired-session toggles (delegated, so they survive re-renders).
@@ -251,12 +262,12 @@
       return;
     }
     const passS = sc.last_pass_ms == null ? null : sc.last_pass_ms / 1000;
-    const bits = [`Snapshot ${time(sc.snapshot_at)} (${ago(age(sc.snapshot_at))})`];
+    const bits = [`snapshot ${time(sc.snapshot_at)}`];
     if (passS != null) bits.push(`pass ${passS < 10 ? passS.toFixed(1) : Math.round(passS)}s`);
     bits.push(`every ${refreshS}s`);
-    if (sc.from_previous_board) bits.push("saved by the previous board; first pass running");
-    else if (sc.pass_running) bits.push("pass running");
-    el.textContent = bits.join(" · ");
+    if (sc.pass_running) bits.push("pass running");
+    el.textContent = `Updated ${ago(age(sc.snapshot_at))}${sc.from_previous_board ? " by the previous board; first pass running" : ""}`;
+    el.title = bits.join(" · ");
     const slow = $("slow-banner");
     slow.hidden = !sc.pass_slow;
     slow.textContent = sc.pass_slow ? `The last pass took ${Math.round(passS)}s, longer than the ${refreshS}s refresh interval, so the board falls behind. Raise board.refresh_s or narrow the run window.` : "";
