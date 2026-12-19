@@ -10,7 +10,7 @@
   // Four groups, in queue order within each:
   //   now       units a live session is working on
   //   attention paused units, and open units blocked or waiting on the owner
-  //   upnext    queued units (work added mid-run keeps its queue position and is tagged)
+  //   upnext    queued units (work added mid-run keeps its queue position)
   //   done      landed or cancelled
   function group(items) {
     const g = { now: [], attention: [], upnext: [], done: [] };
