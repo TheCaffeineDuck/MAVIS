@@ -1,6 +1,6 @@
 {
   "name": "mavis",
-  "version": "0.6.6",
+  "version": "0.7.0",
   "description": "Multi-Agent Visual Insight System: a live local board of a Claude Code run, with OpenAI Codex sessions shown beside it (master, workers, subagents, units, statuses, rounds, token use) worked out from transcripts and git. The master never has to call it. Reads files only; never calls a model.",
   "author": { "name": "TheCaffeineDuck" },
   "repository": "https://github.com/TheCaffeineDuck/MAVIS",

@@ -75,8 +75,9 @@ In any project where Claude Code has run in the last 24 hours:
 2. Open that URL in the desktop app's Browser pane or any browser.
 
 That is all. The first screen shows four numbers (running now, needs attention, landed, tokens this
-run), the units running now and the ones that need attention. Expand a unit for its details. "More
-detail" holds the rest. The board covers:
+run), a timeline of landings with the estimated finish, the units running now and the ones that need
+attention. Each running unit shows the step it has reached and its time so far against the usual time
+for that kind of unit. Expand a unit for its details. "More detail" holds the rest. The board covers:
 
 - **Sessions**: the master (the session that dispatched work), workers started from it, and each
   session's subagents, with context size, calls and tokens.

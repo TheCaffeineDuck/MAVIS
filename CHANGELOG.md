@@ -4,6 +4,20 @@ Each version is the `version` in `package.json`, `plugins/mavis/.claude-plugin/p
 `plugins/mavis/.codex-plugin/plugin.json`.
 Releases are tagged `vX.Y.Z`, starting with 0.6.2, the first public version. Earlier versions are listed for reference.
 
+## 0.7.0 (2026-12-22)
+
+- Board: a new look, in light and dark. The four numbers and the "More detail" fold stay; running now
+  leads, and color is used only for state (in progress, landed, on hold, over a limit).
+- New landings timeline: units landed per time bucket since the run started, the present, and the
+  estimated finish. Hover it, or focus it and use the arrow keys, to read each bar.
+- Units running now and those needing attention are strips showing the step reached (build, review,
+  merge) and the time so far against the usual time for that kind of unit. Paused units say when they
+  were last worked on.
+- Landed units are listed latest first with the time each took and landed; cancelled units are counted
+  apart. The landed and up next lists show 10 units until expanded.
+- When the board's server stops answering, the page says so, keeps the last reading and retries every
+  5 seconds. Keyboard focus on a unit survives a refresh.
+
 ## 0.6.6 (2026-12-19)
 
 - Board: a simpler first screen. Four numbers (running now, needs attention, landed, tokens this run),
