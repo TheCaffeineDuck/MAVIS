@@ -3,71 +3,89 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>MAVIS</title>
 <link rel="stylesheet" href="board.css">
 </head>
-<body>
+<body class="loading">
 <header>
-  <div>
-    <h1 id="title">MAVIS</h1>
+  <div class="who">
+    <h1><span class="mark">MAVIS</span> <span id="title"></span></h1>
     <div class="sub" id="subtitle">Loading…</div>
   </div>
   <div class="refresh">
-    <span id="updated"></span>
+    <span class="fresh" id="fresh"></span><span id="updated"></span>
     <button id="refresh" type="button">Refresh now</button>
   </div>
 </header>
 <main>
-  <section id="remote-banner" class="banner" hidden></section>
-  <section id="slow-banner" class="banner" hidden></section>
-  <section id="trip-banner" hidden></section>
-  <section id="errors" hidden></section>
-  <section class="tiles main-tiles" id="tiles"></section>
+  <div class="alerts">
+    <section id="errors" class="alert alarm" hidden></section>
+    <section id="trip-banner" class="alert alarm" hidden></section>
+    <section id="remote-banner" class="alert" hidden></section>
+    <section id="slow-banner" class="alert" hidden></section>
+  </div>
+
+  <section class="figures" id="tiles" aria-label="Run totals"></section>
+
+  <section id="timeline" class="runline" hidden>
+    <div class="runline-head">
+      <h2>Landings</h2>
+      <span id="tl-last" class="sub"></span>
+      <span id="tl-finish" class="sub finish"></span>
+    </div>
+    <div class="plot" id="tl-plot" tabindex="0" role="group"></div>
+    <div class="axis" id="tl-axis" aria-hidden="true"></div>
+    <div class="tip" id="tl-tip" role="status" hidden></div>
+  </section>
 
   <section>
     <h2>Running now <span class="count" id="now-count"></span></h2>
-    <div class="scroll"><table id="g-now" class="units"></table></div>
+    <ul id="g-now" class="strips"></ul>
   </section>
 
   <section id="attention-box" hidden>
     <h2>Needs attention <span class="count" id="attention-count"></span></h2>
-    <div class="scroll"><table id="g-attention" class="units"></table></div>
+    <ul id="g-attention" class="strips"></ul>
   </section>
 
-  <section>
+  <div class="folds">
     <details id="done-box">
       <summary><h2>Landed <span class="count" id="done-count"></span></h2></summary>
-      <div class="scroll"><table id="g-done" class="units"></table></div>
+      <ul id="g-done" class="strips dense"></ul>
     </details>
-  </section>
 
-  <section>
     <details id="more-box">
       <summary><h2>More detail</h2></summary>
       <div class="more">
-        <p class="sub" id="run-info"></p>
-        <p class="sub" id="units-note" hidden></p>
-        <div class="tiles" id="more-tiles"></div>
+        <section>
+          <h2>This run</h2>
+          <p class="sub" id="run-info"></p>
+          <p class="sub" id="units-note" hidden></p>
+          <dl class="facts" id="more-tiles"></dl>
+        </section>
 
         <section>
           <h2>Up next <span class="count" id="upnext-count"></span></h2>
           <p class="sub" id="estimate-note" hidden></p>
-          <div class="scroll"><table id="g-upnext" class="units"></table></div>
+          <ul id="g-upnext" class="strips dense"></ul>
         </section>
+
+        <div class="pair">
+          <section>
+            <h2>Tripwires</h2>
+            <ul id="tripwires" class="trips"></ul>
+          </section>
+
+          <section>
+            <h2>Landed by class</h2>
+            <div id="classes"></div>
+          </section>
+        </div>
 
         <section>
           <h2>Owner messages and worker replies</h2>
           <ul id="events" class="events"></ul>
-        </section>
-
-        <section>
-          <h2>Tripwires</h2>
-          <ul id="tripwires" class="trips"></ul>
-        </section>
-
-        <section>
-          <h2>Landed by class</h2>
-          <div id="classes"></div>
         </section>
 
         <section>
@@ -86,7 +104,7 @@
         </section>
       </div>
     </details>
-  </section>
+  </div>
 </main>
 <footer id="footer">Reads session transcripts, git and the optional .mavis files on this machine (and remote machines over SSH). No model calls; nothing leaves the machine.</footer>
 <script src="groups.js"></script>

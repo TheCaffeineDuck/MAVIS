@@ -56,6 +56,55 @@
     return { text: `~${fmt(new Date(t).toISOString())}${over}`, title: (est.overrun_min ? `past its expected time by ${dur(est.overrun_min)}; ` : "") + range };
   }
 
+  // When a landed unit landed (merged, or done without a branch), in ms; null when unknown.
+  function landedMs(it) {
+    if (!LANDED.has(it.status)) return null;
+    const t = Date.parse(it.merged_at || it.done_at || "");
+    return isFinite(t) ? t : null;
+  }
+
+  const BUCKETS_MIN = [5, 10, 15, 30, 60, 120, 180, 360, 720, 1440, 2880, 10080];
+
+  // The run as a timeline: units landed per time bucket from the start of the run to now, then the
+  // estimated finish. Buckets line up with the local clock. The future never takes more than half
+  // of the width; `clipped` says the finish lies past the right edge.
+  function timeline(items, startedAt, est, now, maxBars = 72) {
+    const lands = [];
+    let undated = 0;
+    for (const it of items || []) {
+      if (!LANDED.has(it.status)) continue;
+      const t = landedMs(it);
+      if (t == null || t > now) undated++; else lands.push({ t, id: it.id });
+    }
+    lands.sort((a, b) => a.t - b.t);
+    const start = Date.parse(startedAt || "");
+    const first = Math.min(isFinite(start) ? start : Infinity, lands.length ? lands[0].t : Infinity);
+    if (!isFinite(first) || first >= now) return null;
+    const span = (now - first) / 60000;
+    const min = BUCKETS_MIN.find((b) => span / b <= maxBars - 1) || Math.ceil(span / (maxBars - 1));
+    const size = min * 60000;
+    const midnight = new Date(first); midnight.setHours(0, 0, 0, 0);
+    const from = midnight.getTime() + Math.floor((first - midnight.getTime()) / size) * size;
+    const bars = [];
+    for (let t = from; t <= now; t += size) bars.push({ from: t, to: t + size, ids: [] });
+    for (const l of lands) bars[Math.floor((l.t - from) / size)].ids.push(l.id);
+    const lo = Date.parse((est && est.finish_low) || ""), hi = Date.parse((est && est.finish_high) || "");
+    const finish = isFinite(lo) && isFinite(hi) ? { low: Math.max(lo, now), high: Math.max(hi, lo, now) } : null;
+    const barsEnd = from + bars.length * size;
+    const limit = now + (now - from);
+    const to = Math.max(barsEnd, finish ? Math.min(finish.high, limit) : 0);
+    return { from, to, now, bucket_min: min, bars, max: Math.max(0, ...bars.map((b) => b.ids.length)), landed: lands.length, undated,
+      last: lands.length ? lands[lands.length - 1].t : null, finish, clipped: !!finish && finish.high > to };
+  }
+
+  // Time so far against the usual time for the unit's class (median to upper quartile). Positions
+  // are shares of the gauge, whose full width is the upper quartile or the time so far if longer.
+  function pace(min, est) {
+    if (min == null || !est || !est.unit_low_min) return null;
+    const full = Math.max(est.unit_high_min || 0, est.unit_low_min, min);
+    return { fill: min / full, usual: est.unit_low_min / full, over: min > (est.unit_high_min || est.unit_low_min) };
+  }
+
   // Machine cell. A unit with no machine in the plan is spread across the live machines by the
   // estimate and shows "any" (naming the machine the estimate used).
   function machine(it, est) {
@@ -64,5 +113,5 @@
     return { text: "–", title: "" };
   }
 
-  return { group, eta, elapsed, dur, machine, LANDED };
+  return { group, eta, elapsed, dur, machine, landedMs, timeline, pace, LANDED };
 });
