@@ -93,7 +93,9 @@ for that kind of unit. Expand a unit for its details. "More detail" holds the re
 
 A unit is identified, in this order:
 
-1. a `Unit: <ID>` line in a brief (worker message, `start_session` prompt or subagent prompt);
+1. a `Unit: <ID>` line in a brief (worker message, `start_session` prompt or subagent prompt), or in
+   a worker's own first prompt when nothing seen here dispatched it (a headless `claude -p` started
+   from a shell, for example over ssh on another machine; a dispatch tied to the session wins);
 2. an id already known (from the plan, an override or step 1) in a subagent description, session
    title or a message's first line;
 3. an id-looking word (upper-case words joined by hyphens, like `AUTH-FIX` or `TEST-FLAKES-5`) where a

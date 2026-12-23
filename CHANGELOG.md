@@ -4,6 +4,12 @@ Each version is the `version` in `package.json`, `plugins/mavis/.claude-plugin/p
 `plugins/mavis/.codex-plugin/plugin.json`.
 Releases are tagged `vX.Y.Z`, starting with 0.6.2, the first public version. Earlier versions are listed for reference.
 
+## Unreleased
+
+- A Claude Code worker that nothing here dispatched (a headless `claude -p` started from a shell, for
+  example over ssh) is tied to its unit by a `Unit:` line in its own first prompt, as Codex sessions
+  are. The unit shows on that worker's machine, and a branchless unit is done when the worker exits.
+
 ## 0.7.0 (2026-12-22)
 
 - Board: a new look, in light and dark. The four numbers and the "More detail" fold stay; running now

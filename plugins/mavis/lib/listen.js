@@ -296,6 +296,16 @@ function derive(input) {
     const brief = (r.branch ? "Branch: " + r.branch + "\n" : "") + (r.firstPrompt || "");
     D.push({ via: "codex", unit, how, kind: kindIn(r.firstPrompt, unit), t: r.first, doer: s, machine: s.machine, prompt: brief, openaiTokens: r.usage ? Number(r.usage.total_tokens) || 0 : 0 });
   }
+  // Claude Code workers that nothing here dispatched (a headless `claude -p` started from a shell,
+  // often over ssh on another machine): a Unit: line in the worker's own first prompt, as for
+  // Codex. A dispatch already tied to the session (a start, a message, its own subagent) wins.
+  for (const s of S) {
+    if (s.provider === "openai" || !(s.headless || s.role === "worker")) continue;
+    if (D.some((d) => d.doer === s)) continue;
+    const ul = UNIT_LABEL.exec(s.rec.firstPrompt || "");
+    if (!ul) continue;
+    D.push({ via: "brief", unit: ul[1], how: "label", kind: kindIn(s.rec.firstPrompt, ul[1]), t: s.rec.first, doer: s, machine: s.machine, prompt: s.rec.firstPrompt });
+  }
   D.sort((a, b) => a.t - b.t);
 
   // A message or start that asked a worker for a round is absorbed when the worker then ran a
@@ -315,6 +325,8 @@ function derive(input) {
   for (const s of S) reportsTo.set(s.key, evs(s).filter((e) => e.k === "peer" || e.k === "host_note"));
   function finishedAt(d) {
     if (d.via === "agent") return d.done ? d.doneAt || d.t : null;
+    // A worker that read its own brief has finished when its headless process has exited.
+    if (d.via === "brief") return d.doer && d.doer.headless && d.doer.rec.exited ? d.doer.rec.last || d.t : null;
     const list = (d.from && reportsTo.get(d.from.key)) || [];
     const ids = new Set([d.to, d.doer && d.doer.id].filter(Boolean));
     for (const [local, w] of localTo) if (w === d.doer) ids.add(local);
